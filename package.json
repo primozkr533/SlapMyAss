@@ -1,0 +1,36 @@
+{
+  "name": "slap-my-ass",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SLAP MY ASS: a multiplayer, smartphone-controlled party game for Smart TVs.",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "dev:https": "HTTPS_DEV=1 pnpm dev",
+    "build": "pnpm --filter @sma/web build && pnpm --filter @sma/server build",
+    "start": "node apps/server/dist/index.js",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "loadtest": "node --import tsx scripts/loadtest.ts",
+    "db:generate": "pnpm --filter @sma/server db:generate",
+    "db:migrate": "pnpm --filter @sma/server db:migrate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
