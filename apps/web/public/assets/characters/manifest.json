@@ -9,7 +9,7 @@
         "selected": "/assets/characters/luna/selected.webp",
         "back": "/assets/characters/luna/back.webp",
         "reactionSoft": "/assets/characters/luna/reaction-soft.webp",
-        "reactionMedium": null,
+        "reactionMedium": "/assets/characters/luna/reaction-medium.webp",
         "reactionStrong": "/assets/characters/luna/reaction-strong.webp"
       }
     },
@@ -30,7 +30,7 @@
       "name": "Kira",
       "assets": {
         "idle": "/assets/characters/kira/idle.webp",
-        "selected": null,
+        "selected": "/assets/characters/kira/selected.webp",
         "back": "/assets/characters/kira/back.webp",
         "reactionSoft": "/assets/characters/kira/reaction-soft.webp",
         "reactionMedium": "/assets/characters/kira/reaction-medium.webp",
