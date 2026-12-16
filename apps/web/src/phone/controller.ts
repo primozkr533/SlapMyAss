@@ -96,6 +96,15 @@ export class Controller {
     this.detector.setState('CALIBRATING');
   }
 
+  /** Restarts sensors after a page refresh, keeping the calibration already stored on the server. */
+  resumeSensors(kind: 'device' | 'sim'): void {
+    this.source?.stop();
+    this.source = kind === 'sim' ? new SimMotionSource() : new DeviceMotionSource();
+    this.source.start((s) => this.onSample(s));
+    this.patch({ calib: 'done' });
+    this.detector.setState('WAITING_FOR_TURN');
+  }
+
   stopSensors(): void {
     this.source?.stop();
     this.source = null;

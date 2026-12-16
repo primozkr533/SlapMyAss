@@ -69,7 +69,8 @@ export function PhoneApp() {
     if (r.status === 'pending') setScreen('pending');
     else {
       const me = r.room.players.find((p) => p.id === r.playerId);
-      setScreen(me && (me.calibrated || me.controller === 'touch') && ctrl.view.calib === 'done' ? 'main' : 'setup');
+      // Already set up on the server (e.g. after a page refresh): go straight back to the game.
+      setScreen(me && (me.calibrated || me.controller === 'touch') ? 'main' : 'setup');
     }
   };
 
@@ -86,15 +87,16 @@ export function PhoneApp() {
       if (r.ok) {
         const wasScreen = screenRef.current;
         afterJoin(r, c, saved.token);
-        if (wasScreen === 'main' || wasScreen === 'setup') setScreen(wasScreen === 'setup' && ctrl.view.calib === 'done' ? 'main' : wasScreen);
+        if (wasScreen === 'setup' && ctrl.view.calib !== 'done') setScreen('setup');
       } else if (r.error === 'session_ended' || r.error === 'room_not_found') {
         localStorage.removeItem(sessionKey(c));
         if (sessionRef.current) setScreen('ended');
       }
     };
     // (StrictMode runs effects twice in development: reopen the socket if a cleanup closed it.)
-    if (socket.disconnected) socket.connect();
+    if (!socket.active) socket.connect();
     socket.on('connect', () => void tryResume());
+    if (socket.connected) void tryResume();
     socket.on('disconnect', () => setOnline(false));
     socket.on('room:state', (s: RoomPublic) => {
       setRoom(s);
@@ -574,6 +576,18 @@ function Main({
           )}
         </div>
       </div>
+      {!touch && v.motion === 'DISABLED' && (
+        <button
+          data-testid="resume-motion"
+          onClick={async () => {
+            if (!sim && (await requestMotionPermission()) !== 'granted') return onRecalibrate();
+            ctrl.resumeSensors(sim ? 'sim' : 'device');
+          }}
+          className="min-h-14 rounded-2xl bg-hot text-lg font-bold"
+        >
+          {t('phone.motion.enable')}
+        </button>
+      )}
       {v.sensorLost && !touch && (
         <button onClick={() => ctrl.startSensors(sim ? 'sim' : 'device')} className="rounded-xl bg-hot/20 p-3 text-hot">
           {t('phone.sensorLost')}
