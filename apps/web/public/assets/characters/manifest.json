@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "characters": [
+    {
+      "id": "luna",
+      "name": "Luna",
+      "assets": {
+        "idle": "/assets/characters/luna/idle.webp",
+        "selected": "/assets/characters/luna/selected.webp",
+        "back": "/assets/characters/luna/back.webp",
+        "reactionSoft": "/assets/characters/luna/reaction-soft.webp",
+        "reactionMedium": null,
+        "reactionStrong": "/assets/characters/luna/reaction-strong.webp"
+      }
+    },
+    {
+      "id": "valentina",
+      "name": "Valentina",
+      "assets": {
+        "idle": "/assets/characters/valentina/idle.webp",
+        "selected": "/assets/characters/valentina/selected.webp",
+        "back": "/assets/characters/valentina/back.webp",
+        "reactionSoft": "/assets/characters/valentina/reaction-soft.webp",
+        "reactionMedium": "/assets/characters/valentina/reaction-medium.webp",
+        "reactionStrong": "/assets/characters/valentina/reaction-strong.webp"
+      }
+    },
+    {
+      "id": "kira",
+      "name": "Kira",
+      "assets": {
+        "idle": "/assets/characters/kira/idle.webp",
+        "selected": null,
+        "back": "/assets/characters/kira/back.webp",
+        "reactionSoft": "/assets/characters/kira/reaction-soft.webp",
+        "reactionMedium": "/assets/characters/kira/reaction-medium.webp",
+        "reactionStrong": "/assets/characters/kira/reaction-strong.webp"
+      }
+    }
+  ]
+}
