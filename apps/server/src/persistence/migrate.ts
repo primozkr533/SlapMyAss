@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { PgStore } from './pgStore.js';
@@ -9,6 +10,14 @@ if (!url) {
 }
 const here = path.dirname(fileURLToPath(import.meta.url));
 const store = new PgStore(url);
-await store.migrate(path.resolve(here, '../../drizzle'));
+// Works both from source (src/persistence) and from the bundle (dist).
+const folder = [path.resolve(here, '../drizzle'), path.resolve(here, '../../drizzle'), path.resolve(process.cwd(), 'apps/server/drizzle')].find((f) =>
+  existsSync(path.join(f, 'meta', '_journal.json')),
+);
+if (!folder) {
+  console.error('drizzle migrations folder not found');
+  process.exit(1);
+}
+await store.migrate(folder);
 await store.close();
 console.log('migrations applied');

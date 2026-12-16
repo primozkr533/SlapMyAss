@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+.git
+.github
+test-results
+playwright-report
+recordings
+.certs
+.env
+.env.*
+!.env.example

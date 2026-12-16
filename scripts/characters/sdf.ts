@@ -50,7 +50,7 @@ export function ellipsoid(c: V3, r: V3, tag?: string, rotX = 0, rotZ = 0): SdfNo
     eval(x, y, z) {
       let px = x - c[0], py = y - c[1], pz = z - c[2];
       // inverse rotation: Z then X
-      let qx = cz * px + sz * py;
+      const qx = cz * px + sz * py;
       let qy = -sz * px + cz * py;
       px = qx;
       py = qy;

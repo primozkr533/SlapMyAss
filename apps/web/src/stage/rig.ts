@@ -177,7 +177,7 @@ export class CharacterRig {
     // --- Idle layers ---------------------------------------------------------------------------
     const breathe = Math.sin(t * 1.6) * 0.5 + 0.5;
     const shift = Math.sin(t * 0.45 * tempo);
-    let bob = 0;
+    let bob: number;
     let hipYaw = 0;
     let armSwing = 0;
     let stretch = 0;

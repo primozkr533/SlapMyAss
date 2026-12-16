@@ -4,6 +4,7 @@ import { CHARACTERS, CHARACTER_IDS, type CharacterId } from '@sma/shared';
 import { loadCharacter, type LoadedCharacter } from './character';
 import { CharacterRig, type RigMode } from './rig';
 import { createSet, mulberry, type StageSet } from './environments';
+import { lobbyOrder } from './order';
 
 export type StageView = 'lobby' | 'gameplay' | 'victory' | 'summary';
 export type QualityTier = 'high' | 'medium' | 'low';
@@ -16,10 +17,15 @@ interface Actor {
 }
 
 const LOBBY_SLOTS: Record<CharacterId, THREE.Vector3> = {
-  luna: new THREE.Vector3(-0.66, 0, -0.3),
-  valentina: new THREE.Vector3(0, 0, -0.3),
-  kira: new THREE.Vector3(0.66, 0, -0.3),
+  luna: new THREE.Vector3(-0.74, 0, -0.35),
+  valentina: new THREE.Vector3(0, 0, -0.35),
+  kira: new THREE.Vector3(0.74, 0, -0.35),
 };
+
+function lobbySlot(id: CharacterId, sel: CharacterId): THREE.Vector3 {
+  const i = lobbyOrder(sel).indexOf(id);
+  return new THREE.Vector3((i - 1) * 0.74, 0, i === 1 ? 0.15 : -0.35);
+}
 
 /**
  * The TV's 3D stage: renderer, themed set, lighting, the three characters, camera moves and
@@ -247,11 +253,10 @@ export class Stage {
     for (const [id, a] of this.actors) {
       let mode: RigMode = 'idle';
       let visible = true;
-      const target = LOBBY_SLOTS[id].clone();
+      const target = lobbySlot(id, sel);
       a.rig.facing = 0;
       if (this.view === 'lobby') {
-        if (id === sel) target.z += 0.5;
-        else target.x *= 1.12;
+        // (lobby: the highlighted character stands in the middle, slightly forward)
       } else {
         visible = id === this.selected;
         target.set(0, 0, 0);
@@ -269,11 +274,10 @@ export class Stage {
     const m = CHARACTERS[this.selected];
     let pos: THREE.Vector3;
     let tgt: THREE.Vector3;
-    let fov = 32;
+    let fov: number;
     if (this.view === 'lobby') {
-      const fx = this.focus ? LOBBY_SLOTS[this.focus].x * 0.25 : 0;
-      pos = new THREE.Vector3(fx, 1.22, 4.7);
-      tgt = new THREE.Vector3(fx, 0.9, 0);
+      pos = new THREE.Vector3(0, 1.12, 5.0);
+      tgt = new THREE.Vector3(0, 0.8, 0);
       fov = 30;
     } else if (this.view === 'gameplay') {
       const side = m.reactions.idleStyle === 'cool' ? -1 : 1;
@@ -294,7 +298,7 @@ export class Stage {
     this.lights.key.position.set(behind ? -1.8 : 2.2, 4.5, behind ? -3.5 : 3.5);
     this.lights.rim.position.set(behind ? 2.5 : -2.5, 3, behind ? 3 : -3);
     this.lights.spot.position.set(0, 6.5, behind ? -3 : 3);
-    this.lights.spot.target.position.set(this.view === 'lobby' ? LOBBY_SLOTS[sel].x : 0, 0.6, 0);
+    this.lights.spot.target.position.set(0, 0.6, 0);
     const d = instant || this.reducedMotion ? 0 : 1.6;
     gsap.to(this.camPos, { x: pos.x, y: pos.y, z: pos.z, duration: d, ease: 'power3.inOut' });
     gsap.to(this.camTarget, { x: tgt.x, y: tgt.y, z: tgt.z, duration: d, ease: 'power3.inOut' });

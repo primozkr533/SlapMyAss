@@ -7,7 +7,7 @@ import { NICKNAME_MAX, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from './constants.
 export function sanitizeNickname(raw: string): string | null {
   let s = raw.normalize('NFKC');
   // eslint-disable-next-line no-control-regex
-  s = s.replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁯﻿]/g, '');
+  s = s.replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
   s = s.replace(/[<>&"'`\\/{}[\]]/g, '');
   s = s.replace(/\s+/g, ' ').trim();
   const chars = Array.from(s).slice(0, NICKNAME_MAX);

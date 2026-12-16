@@ -4,6 +4,7 @@ import { chromium, type Page } from '@playwright/test';
 const base = process.argv[2] ?? 'http://localhost:5173';
 const out = process.argv[3] ?? '/tmp/shots/flow';
 const [tw, th] = (process.argv[4] ?? '1280x720').split('x').map(Number);
+const [pw, ph] = (process.argv[5] ?? '390x844').split('x').map(Number);
 const { mkdirSync } = await import('node:fs');
 mkdirSync(out, { recursive: true });
 
@@ -20,7 +21,7 @@ await tv.waitForTimeout(1500);
 await tv.screenshot({ path: `${out}/tv-01-lobby-empty.png` });
 
 async function phone(name: string, avatarIdx: number): Promise<Page> {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: pw!, height: ph! }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => console.error(`[${name}] pageerror`, e.message));
   await p.goto(`${base}/j/${code}?sim=1`);
@@ -97,7 +98,7 @@ for (let turn = 0; turn < 6 && !(await finished()); turn++) {
 }
 await tv.waitForSelector('[data-testid=winner]', { timeout: 60000 });
 await tv.waitForTimeout(2500);
-await tv.screenshot({ path: `${out}/tv-${String(shotN++).padStart(2, '0')}-winner.png` });
+await tv.screenshot({ path: `${out}/tv-${String(shotN).padStart(2, '0')}-winner.png` });
 await host.screenshot({ path: `${out}/phone-12-finished.png` });
 await browser.close();
 console.log('done');

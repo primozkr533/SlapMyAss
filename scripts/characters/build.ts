@@ -148,7 +148,7 @@ function skinWeights(
 }
 
 /** Linear chain weights along a list of bones (hair / ponytail). */
-function chainWeights(joints: Joint[], chain: string[], x: number, y: number, z: number): [string, number][] {
+export function chainWeights(joints: Joint[], chain: string[], x: number, y: number, z: number): [string, number][] {
   const pts = chain.map((c) => joints.find((j) => j.name === c)!.pos);
   const out: [string, number][] = [];
   for (let i = 0; i < pts.length; i++) {

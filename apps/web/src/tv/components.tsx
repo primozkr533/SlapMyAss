@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { CHARACTERS, categoryFor, type GameMode, type LeaderboardEntry, type PlayerPublic, type RoomPublic } from '@sma/shared';
 import { Avatar } from '../ui/Avatar';
+import { lobbyOrder } from '../stage/order';
 import type { T } from '../lib/i18n';
 
 export function Qr({ url, size }: { url: string; size: string }) {
@@ -101,12 +102,12 @@ export function CharacterPlates({ room, t }: { room: RoomPublic; t: T }) {
   const sel = room.previewCharacterId ?? room.characterId;
   return (
     <div className="grid grid-cols-3 gap-[1.2em]">
-      {(['luna', 'valentina', 'kira'] as const).map((id) => {
+      {lobbyOrder(sel).map((id) => {
         const m = CHARACTERS[id];
         const on = id === sel;
         return (
           <div key={id} className={`text-center transition-all duration-500 ${on ? 'scale-110 opacity-100' : 'scale-95 opacity-55'}`}>
-            <div className="font-display text-[2.4em] leading-none" style={{ color: on ? m.palette.primary : '#fff', textShadow: on ? `0 0 0.4em ${m.palette.glow}` : undefined }}>
+            <div className="font-display text-stroke text-[2.4em] leading-none" style={{ color: on ? m.palette.primary : '#fff', textShadow: on ? `0 0 0.4em ${m.palette.glow}` : undefined }}>
               {m.name}
             </div>
             <div className="mt-[0.2em] text-[1em] text-white/75">{t(m.taglineKey)}</div>

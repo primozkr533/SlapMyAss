@@ -1,0 +1,32 @@
+# Local production-like stack: game server + PostgreSQL.
+#   docker compose up --build   ->  http://localhost:3000/tv
+services:
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgres://sma:sma@db:5432/sma
+      # Set to the public URL players use (QR code target), e.g. https://slap.example.com
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      LOG_LEVEL: info
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sma
+      POSTGRES_PASSWORD: sma
+      POSTGRES_DB: sma
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sma']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  pgdata:
