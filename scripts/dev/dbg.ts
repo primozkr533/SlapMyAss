@@ -1,0 +1,14 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+p.on('console', (m) => console.log('[c]', m.type(), m.text()));
+p.on('pageerror', (e) => console.log('[err]', e.message));
+const code = process.argv[2];
+await p.goto(`http://localhost:5173/j/${code}?sim=1`);
+await p.fill('[data-testid=nickname]', 'Dbg');
+await p.check('[data-testid=age]');
+await p.click('[data-testid=join]');
+await p.waitForTimeout(3000);
+console.log(await p.locator('[data-testid=phone]').getAttribute('data-screen'));
+await p.screenshot({ path: '/tmp/shots/dbg.png' });
+await browser.close();
