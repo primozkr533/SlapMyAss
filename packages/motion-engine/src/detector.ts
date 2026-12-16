@@ -1,5 +1,9 @@
 import { analyzeTrace, ANALYSIS } from './analyze.js';
 import { LowPass1, LowPass3, mag } from './filters.js';
+// Timer functions exist in browsers and Node; declared locally so the package needs no DOM/Node lib.
+declare function setTimeout(fn: () => void, ms: number): unknown;
+declare function clearTimeout(id: unknown): void;
+
 import type { AnalysisResult, DeviceProfile, MotionSample, RejectReason, Vec3 } from './types.js';
 
 /**
@@ -75,7 +79,7 @@ export class MotionDetector {
   private goAt = -Infinity;
   private deadline = Infinity;
   private practice = false;
-  private stallTimer: ReturnType<typeof setTimeout> | null = null;
+  private stallTimer: unknown = null;
   private cooldownUntil = 0;
   readonly cfg: DetectorConfig;
   profile: DeviceProfile | null = null;
