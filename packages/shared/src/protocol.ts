@@ -19,6 +19,8 @@ export const TvCreateSchema = z.object({
   code: roomCode.optional(),
   language: z.enum(LANGUAGES).optional(),
   demo: z.boolean().optional(),
+  /** Origin the TV was opened on; used to build the QR join URL when PUBLIC_URL is not set. */
+  origin: z.string().url().max(200).optional(),
 });
 
 export const JoinSchema = z.object({
@@ -79,7 +81,19 @@ const num = z.number().finite().nullable();
 /** Compact sample tuple: [tMs, ax, ay, az, gx, gy, gz, ra, rb, rg] */
 export const SampleTupleSchema = z.tuple([z.number().finite(), num, num, num, num, num, num, num, num, num]);
 
-export const ImpactSchema = z.object({ attemptId: z.string().min(1).max(64), peakAcc: z.number().min(0).max(400) });
+export const ImpactSchema = z.object({
+  attemptId: z.string().min(1).max(64),
+  peakAcc: z.number().min(0).max(400),
+  /** Acceleration peak time mapped to the server clock (latency measurement only). */
+  peakAt: z.number().finite().optional(),
+  /** Phone-side detection latency (peak -> impact event), ms. */
+  detectionMs: z.number().min(0).max(5000).optional(),
+});
+
+export const LatencySchema = z.object({
+  kind: z.enum(['tvRender', 'tvAudio', 'peakToTvRender', 'rtt']),
+  ms: z.number().min(-5000).max(60000),
+});
 
 export const SubmitMotionSchema = z.object({
   attemptId: z.string().min(1).max(64),
@@ -173,8 +187,10 @@ export interface ServerToClient {
   'player:declined': () => void;
   'player:removed': () => void;
   'host:request': (p: { playerId: string; nickname: string; avatar: string }) => void;
-  'turn:impact': (p: ImpactBroadcast) => void;
+  'turn:impact': (p: ImpactBroadcast & { peakAt?: number }) => void;
+  sfx: (p: { kind: 'join' | 'approve' | 'start' }) => void;
   'turn:rejected': (p: AttemptRejected) => void;
+  'tv:joined': (p: { code: string; tvToken: string }) => void;
   'tv:preview': (p: { characterId: CharacterId; kind: 'select' | 'voice' | 'reaction'; score?: number }) => void;
   pong: (p: { t: number; server: number }) => void;
 }
@@ -209,6 +225,7 @@ export const CLIENT_EVENTS = [
   'turn:submit',
   'turn:submitTouch',
   'ping',
+  'latency',
 ] as const;
 export type ClientEvent = (typeof CLIENT_EVENTS)[number];
 
