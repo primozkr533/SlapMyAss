@@ -1,0 +1,548 @@
+{
+ "luna": {
+  "intro": [
+   {
+    "id": "intro-1",
+    "file": "/assets/audio/voices/luna/intro-1.mp3",
+    "text": "Hi! I'm Luna. Let's have some fun!"
+   },
+   {
+    "id": "intro-2",
+    "file": "/assets/audio/voices/luna/intro-2.mp3",
+    "text": "Luna here. Sun is out, game is on!"
+   }
+  ],
+  "select": [
+   {
+    "id": "select-1",
+    "file": "/assets/audio/voices/luna/select-1.mp3",
+    "text": "Ooh, pick me!"
+   },
+   {
+    "id": "select-2",
+    "file": "/assets/audio/voices/luna/select-2.mp3",
+    "text": "Beach mode: on!"
+   },
+   {
+    "id": "select-3",
+    "file": "/assets/audio/voices/luna/select-3.mp3",
+    "text": "Yay, me!"
+   }
+  ],
+  "ready": [
+   {
+    "id": "ready-1",
+    "file": "/assets/audio/voices/luna/ready-1.mp3",
+    "text": "Ready when you are!"
+   },
+   {
+    "id": "ready-2",
+    "file": "/assets/audio/voices/luna/ready-2.mp3",
+    "text": "Let's go, let's go!"
+   }
+  ],
+  "tease": [
+   {
+    "id": "tease-1",
+    "file": "/assets/audio/voices/luna/tease-1.mp3",
+    "text": "Come on, show me what you got!"
+   },
+   {
+    "id": "tease-2",
+    "file": "/assets/audio/voices/luna/tease-2.mp3",
+    "text": "Don't be shy!"
+   }
+  ],
+  "low": [
+   {
+    "id": "low-1",
+    "file": "/assets/audio/voices/luna/low-1.mp3",
+    "text": "Was that it?"
+   },
+   {
+    "id": "low-2",
+    "file": "/assets/audio/voices/luna/low-2.mp3",
+    "text": "That tickles!"
+   },
+   {
+    "id": "low-3",
+    "file": "/assets/audio/voices/luna/low-3.mp3",
+    "text": "Seriously?"
+   },
+   {
+    "id": "low-4",
+    "file": "/assets/audio/voices/luna/low-4.mp3",
+    "text": "Try again!"
+   },
+   {
+    "id": "low-5",
+    "file": "/assets/audio/voices/luna/low-5.mp3",
+    "text": "Aw, sweet. But no."
+   }
+  ],
+  "medium": [
+   {
+    "id": "medium-1",
+    "file": "/assets/audio/voices/luna/medium-1.mp3",
+    "text": "Aww!"
+   },
+   {
+    "id": "medium-2",
+    "file": "/assets/audio/voices/luna/medium-2.mp3",
+    "text": "Oh! Hey!"
+   },
+   {
+    "id": "medium-3",
+    "file": "/assets/audio/voices/luna/medium-3.mp3",
+    "text": "Nice one!"
+   },
+   {
+    "id": "medium-4",
+    "file": "/assets/audio/voices/luna/medium-4.mp3",
+    "text": "Okay, okay!"
+   },
+   {
+    "id": "medium-5",
+    "file": "/assets/audio/voices/luna/medium-5.mp3",
+    "text": "Ooh, not bad!"
+   }
+  ],
+  "high": [
+   {
+    "id": "high-1",
+    "file": "/assets/audio/voices/luna/high-1.mp3",
+    "text": "Wow!"
+   },
+   {
+    "id": "high-2",
+    "file": "/assets/audio/voices/luna/high-2.mp3",
+    "text": "Oh my God!"
+   },
+   {
+    "id": "high-3",
+    "file": "/assets/audio/voices/luna/high-3.mp3",
+    "text": "Now we are talking!"
+   },
+   {
+    "id": "high-4",
+    "file": "/assets/audio/voices/luna/high-4.mp3",
+    "text": "Whoa, impressive!"
+   },
+   {
+    "id": "high-5",
+    "file": "/assets/audio/voices/luna/high-5.mp3",
+    "text": "Somebody has been practicing!"
+   }
+  ],
+  "legendary": [
+   {
+    "id": "legendary-1",
+    "file": "/assets/audio/voices/luna/legendary-1.mp3",
+    "text": "Unbelievable!"
+   },
+   {
+    "id": "legendary-2",
+    "file": "/assets/audio/voices/luna/legendary-2.mp3",
+    "text": "You're a legend!"
+   },
+   {
+    "id": "legendary-3",
+    "file": "/assets/audio/voices/luna/legendary-3.mp3",
+    "text": "We have a champion!"
+   },
+   {
+    "id": "legendary-4",
+    "file": "/assets/audio/voices/luna/legendary-4.mp3",
+    "text": "That was incredible!"
+   }
+  ],
+  "victory": [
+   {
+    "id": "victory-1",
+    "file": "/assets/audio/voices/luna/victory-1.mp3",
+    "text": "Winner winner! Woo!"
+   },
+   {
+    "id": "victory-2",
+    "file": "/assets/audio/voices/luna/victory-2.mp3",
+    "text": "Party champion! Yay!"
+   }
+  ],
+  "elimination": [
+   {
+    "id": "elimination-1",
+    "file": "/assets/audio/voices/luna/elimination-1.mp3",
+    "text": "Bye bye! See you at the beach!"
+   },
+   {
+    "id": "elimination-2",
+    "file": "/assets/audio/voices/luna/elimination-2.mp3",
+    "text": "Oops, you are out!"
+   }
+  ]
+ },
+ "valentina": {
+  "intro": [
+   {
+    "id": "intro-1",
+    "file": "/assets/audio/voices/valentina/intro-1.mp3",
+    "text": "Valentina. Don't waste my time."
+   },
+   {
+    "id": "intro-2",
+    "file": "/assets/audio/voices/valentina/intro-2.mp3",
+    "text": "I'm Valentina. Impress me."
+   }
+  ],
+  "select": [
+   {
+    "id": "select-1",
+    "file": "/assets/audio/voices/valentina/select-1.mp3",
+    "text": "Obviously."
+   },
+   {
+    "id": "select-2",
+    "file": "/assets/audio/voices/valentina/select-2.mp3",
+    "text": "Good taste."
+   },
+   {
+    "id": "select-3",
+    "file": "/assets/audio/voices/valentina/select-3.mp3",
+    "text": "Finally, someone with style."
+   }
+  ],
+  "ready": [
+   {
+    "id": "ready-1",
+    "file": "/assets/audio/voices/valentina/ready-1.mp3",
+    "text": "Go on then. I'm waiting."
+   },
+   {
+    "id": "ready-2",
+    "file": "/assets/audio/voices/valentina/ready-2.mp3",
+    "text": "Whenever you are ready, darling."
+   }
+  ],
+  "tease": [
+   {
+    "id": "tease-1",
+    "file": "/assets/audio/voices/valentina/tease-1.mp3",
+    "text": "I've seen better. Prove me wrong."
+   },
+   {
+    "id": "tease-2",
+    "file": "/assets/audio/voices/valentina/tease-2.mp3",
+    "text": "Don't disappoint me."
+   }
+  ],
+  "low": [
+   {
+    "id": "low-1",
+    "file": "/assets/audio/voices/valentina/low-1.mp3",
+    "text": "Was that it?"
+   },
+   {
+    "id": "low-2",
+    "file": "/assets/audio/voices/valentina/low-2.mp3",
+    "text": "Seriously?"
+   },
+   {
+    "id": "low-3",
+    "file": "/assets/audio/voices/valentina/low-3.mp3",
+    "text": "Cute. Next."
+   },
+   {
+    "id": "low-4",
+    "file": "/assets/audio/voices/valentina/low-4.mp3",
+    "text": "Did you even try?"
+   },
+   {
+    "id": "low-5",
+    "file": "/assets/audio/voices/valentina/low-5.mp3",
+    "text": "Come on!"
+   }
+  ],
+  "medium": [
+   {
+    "id": "medium-1",
+    "file": "/assets/audio/voices/valentina/medium-1.mp3",
+    "text": "Hey!"
+   },
+   {
+    "id": "medium-2",
+    "file": "/assets/audio/voices/valentina/medium-2.mp3",
+    "text": "Okay, okay."
+   },
+   {
+    "id": "medium-3",
+    "file": "/assets/audio/voices/valentina/medium-3.mp3",
+    "text": "Not terrible."
+   },
+   {
+    "id": "medium-4",
+    "file": "/assets/audio/voices/valentina/medium-4.mp3",
+    "text": "Hmm, nice one."
+   },
+   {
+    "id": "medium-5",
+    "file": "/assets/audio/voices/valentina/medium-5.mp3",
+    "text": "Oh!"
+   }
+  ],
+  "high": [
+   {
+    "id": "high-1",
+    "file": "/assets/audio/voices/valentina/high-1.mp3",
+    "text": "Oh my God!"
+   },
+   {
+    "id": "high-2",
+    "file": "/assets/audio/voices/valentina/high-2.mp3",
+    "text": "Now we're talking."
+   },
+   {
+    "id": "high-3",
+    "file": "/assets/audio/voices/valentina/high-3.mp3",
+    "text": "Fine. That was impressive."
+   },
+   {
+    "id": "high-4",
+    "file": "/assets/audio/voices/valentina/high-4.mp3",
+    "text": "You've been practicing!"
+   },
+   {
+    "id": "high-5",
+    "file": "/assets/audio/voices/valentina/high-5.mp3",
+    "text": "Wow. Okay!"
+   }
+  ],
+  "legendary": [
+   {
+    "id": "legendary-1",
+    "file": "/assets/audio/voices/valentina/legendary-1.mp3",
+    "text": "Unbelievable."
+   },
+   {
+    "id": "legendary-2",
+    "file": "/assets/audio/voices/valentina/legendary-2.mp3",
+    "text": "You're a legend. I'll admit it."
+   },
+   {
+    "id": "legendary-3",
+    "file": "/assets/audio/voices/valentina/legendary-3.mp3",
+    "text": "We have a champion!"
+   },
+   {
+    "id": "legendary-4",
+    "file": "/assets/audio/voices/valentina/legendary-4.mp3",
+    "text": "That was incredible!"
+   }
+  ],
+  "victory": [
+   {
+    "id": "victory-1",
+    "file": "/assets/audio/voices/valentina/victory-1.mp3",
+    "text": "And the winner is. Not bad, darling."
+   },
+   {
+    "id": "victory-2",
+    "file": "/assets/audio/voices/valentina/victory-2.mp3",
+    "text": "A champion. Who knew?"
+   }
+  ],
+  "elimination": [
+   {
+    "id": "elimination-1",
+    "file": "/assets/audio/voices/valentina/elimination-1.mp3",
+    "text": "Bye."
+   },
+   {
+    "id": "elimination-2",
+    "file": "/assets/audio/voices/valentina/elimination-2.mp3",
+    "text": "You're out. Don't cry."
+   }
+  ]
+ },
+ "kira": {
+  "intro": [
+   {
+    "id": "intro-1",
+    "file": "/assets/audio/voices/kira/intro-1.mp3",
+    "text": "Kira! Let's warm up and win!"
+   },
+   {
+    "id": "intro-2",
+    "file": "/assets/audio/voices/kira/intro-2.mp3",
+    "text": "I'm Kira. Bring your A game!"
+   }
+  ],
+  "select": [
+   {
+    "id": "select-1",
+    "file": "/assets/audio/voices/kira/select-1.mp3",
+    "text": "Game face on!"
+   },
+   {
+    "id": "select-2",
+    "file": "/assets/audio/voices/kira/select-2.mp3",
+    "text": "Let's train!"
+   },
+   {
+    "id": "select-3",
+    "file": "/assets/audio/voices/kira/select-3.mp3",
+    "text": "Yes! Pick the athlete!"
+   }
+  ],
+  "ready": [
+   {
+    "id": "ready-1",
+    "file": "/assets/audio/voices/kira/ready-1.mp3",
+    "text": "Three, two, one, go time!"
+   },
+   {
+    "id": "ready-2",
+    "file": "/assets/audio/voices/kira/ready-2.mp3",
+    "text": "Focus. Breathe. Swing!"
+   }
+  ],
+  "tease": [
+   {
+    "id": "tease-1",
+    "file": "/assets/audio/voices/kira/tease-1.mp3",
+    "text": "Is that your warm up?"
+   },
+   {
+    "id": "tease-2",
+    "file": "/assets/audio/voices/kira/tease-2.mp3",
+    "text": "More control, champ!"
+   }
+  ],
+  "low": [
+   {
+    "id": "low-1",
+    "file": "/assets/audio/voices/kira/low-1.mp3",
+    "text": "Was that a warm up?"
+   },
+   {
+    "id": "low-2",
+    "file": "/assets/audio/voices/kira/low-2.mp3",
+    "text": "Come on!"
+   },
+   {
+    "id": "low-3",
+    "file": "/assets/audio/voices/kira/low-3.mp3",
+    "text": "Try again!"
+   },
+   {
+    "id": "low-4",
+    "file": "/assets/audio/voices/kira/low-4.mp3",
+    "text": "That tickles!"
+   },
+   {
+    "id": "low-5",
+    "file": "/assets/audio/voices/kira/low-5.mp3",
+    "text": "Seriously? More focus!"
+   }
+  ],
+  "medium": [
+   {
+    "id": "medium-1",
+    "file": "/assets/audio/voices/kira/medium-1.mp3",
+    "text": "Hey! Good form!"
+   },
+   {
+    "id": "medium-2",
+    "file": "/assets/audio/voices/kira/medium-2.mp3",
+    "text": "Nice one!"
+   },
+   {
+    "id": "medium-3",
+    "file": "/assets/audio/voices/kira/medium-3.mp3",
+    "text": "Okay, okay!"
+   },
+   {
+    "id": "medium-4",
+    "file": "/assets/audio/voices/kira/medium-4.mp3",
+    "text": "Oh! Solid!"
+   },
+   {
+    "id": "medium-5",
+    "file": "/assets/audio/voices/kira/medium-5.mp3",
+    "text": "Getting there!"
+   }
+  ],
+  "high": [
+   {
+    "id": "high-1",
+    "file": "/assets/audio/voices/kira/high-1.mp3",
+    "text": "Wow! Great form!"
+   },
+   {
+    "id": "high-2",
+    "file": "/assets/audio/voices/kira/high-2.mp3",
+    "text": "Now we are talking!"
+   },
+   {
+    "id": "high-3",
+    "file": "/assets/audio/voices/kira/high-3.mp3",
+    "text": "Impressive!"
+   },
+   {
+    "id": "high-4",
+    "file": "/assets/audio/voices/kira/high-4.mp3",
+    "text": "You've been practicing!"
+   },
+   {
+    "id": "high-5",
+    "file": "/assets/audio/voices/kira/high-5.mp3",
+    "text": "Oh my God, yes!"
+   }
+  ],
+  "legendary": [
+   {
+    "id": "legendary-1",
+    "file": "/assets/audio/voices/kira/legendary-1.mp3",
+    "text": "Unbelievable!"
+   },
+   {
+    "id": "legendary-2",
+    "file": "/assets/audio/voices/kira/legendary-2.mp3",
+    "text": "You're a legend!"
+   },
+   {
+    "id": "legendary-3",
+    "file": "/assets/audio/voices/kira/legendary-3.mp3",
+    "text": "New personal record! Champion!"
+   },
+   {
+    "id": "legendary-4",
+    "file": "/assets/audio/voices/kira/legendary-4.mp3",
+    "text": "That was incredible!"
+   }
+  ],
+  "victory": [
+   {
+    "id": "victory-1",
+    "file": "/assets/audio/voices/kira/victory-1.mp3",
+    "text": "Gold medal! Champion!"
+   },
+   {
+    "id": "victory-2",
+    "file": "/assets/audio/voices/kira/victory-2.mp3",
+    "text": "Winner! Victory lap!"
+   }
+  ],
+  "elimination": [
+   {
+    "id": "elimination-1",
+    "file": "/assets/audio/voices/kira/elimination-1.mp3",
+    "text": "Eliminated! Hit the showers!"
+   },
+   {
+    "id": "elimination-2",
+    "file": "/assets/audio/voices/kira/elimination-2.mp3",
+    "text": "You're out! Good game!"
+   }
+  ]
+ }
+}

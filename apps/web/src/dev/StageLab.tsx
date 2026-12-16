@@ -12,14 +12,15 @@ export function StageLab() {
     const params = new URLSearchParams(location.search);
     const id = (params.get('char') ?? 'luna') as CharacterId;
     const view = params.get('view') ?? 'front';
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    const alpha = params.get('alpha') === '1';
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true;
     ref.current!.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#2a2230');
+    scene.background = alpha ? null : new THREE.Color('#2a2230');
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.5;
@@ -50,7 +51,7 @@ export function StageLab() {
       const ground = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48), new THREE.MeshStandardMaterial({ color: '#191219', roughness: 0.9 }));
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
-      scene.add(ground);
+      if (!alpha) scene.add(ground);
       const mode = params.get('mode') as RigMode | null;
       if (mode) {
         const rig = new CharacterRig(id, c.root, c.bones);
@@ -71,6 +72,7 @@ export function StageLab() {
     return () => {
       disposed = true;
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, []);
   return <div ref={ref} />;
