@@ -23,7 +23,11 @@ export type Sfx =
   | 'chime'
   | 'sting'
   | 'buzz'
-  | 'swoosh';
+  | 'swoosh'
+  | 'select'
+  | 'boom'
+  | 'count'
+  | 'shimmer';
 
 type Theme = 'tropical' | 'nightlife' | 'fitness';
 
@@ -143,8 +147,17 @@ export class AudioEngine {
 
   // ---------------------------------------------------------------------------------- Voices
 
-  async voice(character: CharacterId, cue: VoiceCue): Promise<void> {
+  private voiceSrc: AudioBufferSourceNode | null = null;
+  private voiceToken = 0;
+
+  /**
+   * Plays a character line. A new line replaces the one still playing (never two voices at once);
+   * with `ifIdle` the new line is skipped instead when another line is still playing.
+   */
+  async voice(character: CharacterId, cue: VoiceCue, opts: { ifIdle?: boolean } = {}): Promise<void> {
     if (!this.ctx || !this.unlocked || !this.settings.voiceOn) return;
+    if (opts.ifIdle && (this.voiceSrc || (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking))) return;
+    const token = ++this.voiceToken;
     const fromManifest = this.manifest?.[character]?.[cue];
     const key = `${character}:${cue}`;
     const last = this.lastLine.get(key);
@@ -153,10 +166,16 @@ export class AudioEngine {
       const line = pool[Math.floor(Math.random() * pool.length)]!;
       this.lastLine.set(key, line.id);
       const buf = await this.buffer(line.file);
+      if (token !== this.voiceToken) return; // a newer line was requested while this one loaded
       if (buf) {
+        this.stopVoice();
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         src.connect(this.voiceBus);
+        src.onended = () => {
+          if (this.voiceSrc === src) this.voiceSrc = null;
+        };
+        this.voiceSrc = src;
         src.start();
         this.duckFor(buf.duration + 0.1);
         return;
@@ -179,6 +198,23 @@ export class AudioEngine {
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
     this.duckFor(2);
+  }
+
+  stopVoice() {
+    if (this.voiceSrc) {
+      try {
+        this.voiceSrc.stop();
+      } catch {
+        /* already stopped */
+      }
+      this.voiceSrc = null;
+    }
+  }
+
+  /** Decodes a character's voice files ahead of time so reaction lines start on cue. */
+  preloadVoices(character: CharacterId) {
+    if (!this.ctx || !this.manifest || this.language !== 'en') return;
+    for (const lines of Object.values(this.manifest[character] ?? {})) for (const l of lines) void this.buffer(l.file);
   }
 
   private buffer(url: string): Promise<AudioBuffer | null> {
@@ -233,6 +269,22 @@ export class AudioEngine {
         return this.crowd(t, 3, 0.9);
       case 'buzz':
         return this.tone(t, 110, 0.35, 'sawtooth', 0.22, 90);
+      case 'select':
+        // Bright arcade "character locked in": rising arpeggio over a soft swoosh.
+        this.noiseSweep(t, 0.22, 900, 4200, 0.22);
+        [784, 988, 1175, 1568].forEach((f, k) => this.tone(t + k * 0.045, f, 0.22, 'triangle', 0.16));
+        return;
+      case 'boom':
+        // Deep body hit for strong reactions.
+        this.tone(t, 120, 0.5, 'sine', 0.5 + intensity * 0.3, 38);
+        return this.noiseSweep(t, 0.35, 1600, 160, 0.3);
+      case 'count':
+        // Score counter blip; pitch follows the counted value (intensity 0..1).
+        return this.tone(t, 420 + intensity * 900, 0.045, 'square', 0.07);
+      case 'shimmer':
+        // Legendary sparkle: a quick cascade of high bell tones.
+        for (let k = 0; k < 8; k++) this.tone(t + k * 0.06, 1568 * Math.pow(1.122, k % 5), 0.5, 'sine', 0.09);
+        return;
     }
   }
 

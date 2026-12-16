@@ -6,7 +6,7 @@ import { Home } from './Home';
 const TvApp = lazy(() => import('./tv/TvApp').then((m) => ({ default: m.TvApp })));
 const PhoneApp = lazy(() => import('./phone/PhoneApp').then((m) => ({ default: m.PhoneApp })));
 const MotionLab = lazy(() => import('./dev/MotionLab').then((m) => ({ default: m.MotionLab })));
-const StageLab = lazy(() => import('./dev/StageLab').then((m) => ({ default: m.StageLab })));
+const CharacterLab = lazy(() => import('./dev/CharacterLab').then((m) => ({ default: m.CharacterLab })));
 
 /** Path routing: / home, /tv TV screen, /demo TV demo, /j/CODE and /join phone, /dev/* diagnostics. */
 function route() {
@@ -15,7 +15,7 @@ function route() {
   if (p === '/demo') return <TvApp demo />;
   if (p.startsWith('/j/') || p === '/join' || p === '/play') return <PhoneApp />;
   if (p === '/dev/motion') return <MotionLab />;
-  if (p === '/dev/stage') return <StageLab />;
+  if (p === '/dev/stage') return <CharacterLab />;
   return <Home />;
 }
 

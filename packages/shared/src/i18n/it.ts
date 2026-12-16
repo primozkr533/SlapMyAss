@@ -80,6 +80,8 @@ export const it: Dict = {
   'char.luna.tagline': 'Sole, sabbia e zero calma',
   'char.valentina.tagline': 'Stupiscila. Se ci riesci.',
   'char.kira.tagline': 'Competitiva. Molto.',
+  'tv.hostsPick': "Scelta dell'host",
+  'tv.pickOnPhone': "L'host sceglie il personaggio dal telefono",
   'phone.nickname': 'Il tuo nickname',
   'phone.avatar': 'Scegli la tua icona',
   'phone.join': 'Entra nel gioco',

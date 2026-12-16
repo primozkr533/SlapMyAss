@@ -4,8 +4,8 @@
  Phone (browser)                     Server (Node 22)                         TV (browser)
  ───────────────                     ───────────────                         ────────────
  DeviceMotion 60-120 Hz              Fastify: static files, /api/*            React overlay (lobby, HUD,
-   │                                 Socket.IO: rooms, validation,            results) over a Three.js
- motion-engine MotionDetector        rate limits                              stage (sets, characters,
+   │                                 Socket.IO: rooms, validation,            results) over the 2D
+ motion-engine MotionDetector        rate limits                              character stage (art, FX,
    │ impact (low latency) ─────────▶ Room ──▶ turn:impact ──────────────────▶ instant reaction + SFX
    │ gesture window (≤560 samples) ─▶ scoring: analyzeTrace + scoreGesture     │
    │                                  (authoritative, deterministic)          │
@@ -23,7 +23,7 @@
 | `@sma/scoring-engine` | `scoreGesture` (motion) and `scoreTouch` (fallback): deterministic 0–999 | motion-engine, shared |
 | `@sma/game-engine` | `Game`: modes, turn slots, attempts, tie-breaks, eliminations, leaderboard. Pure: time is passed in, no I/O | shared |
 | `apps/server` | Rooms, sockets, host permissions, reconnection, bots/demo, persistence, metrics | all packages |
-| `apps/web` | TV app, phone app, diagnostics, 3D stage, audio | all packages |
+| `apps/web` | TV app, phone app, diagnostics, character stage, audio | all packages |
 
 Workspace packages are consumed as TypeScript source; the server is bundled with tsup and the
 web app with Vite.
@@ -81,9 +81,10 @@ reveals the score. Clock offset (phone ↔ server) is estimated with an NTP-styl
 
 ## Web app
 
-* `/tv`: `TvApp` owns the socket, the `Stage` (Three.js) or `CompatStage` (sprites, no WebGL),
-  and the `AudioEngine`. Quality tier is detected (`high`/`medium`/`low`/`compat`, override
-  `?q=`), and the stage lowers its resolution further if frames are slow.
+* `/tv`: `TvApp` owns the socket, the `CharacterStage` (2D illustrated characters, see
+  docs/CHARACTER_ASSETS.md) and the `AudioEngine`. Quality tier is detected (`high`/`medium`/`low`/
+  `compat`, override `?q=`; low tiers use 720p "lite" art), and the stage lowers its effects budget
+  further if frames are slow.
 * `/j/<CODE>`: `PhoneApp`: join, host approval wait, motion permission (iOS requires the request
   inside a tap), stillness + practice calibration, controller, touch fallback, host panel,
   wake lock, haptics.

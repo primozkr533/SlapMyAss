@@ -15,13 +15,13 @@ import { ClockSync } from '../lib/clock';
 import { detectLanguage, makeT, type T } from '../lib/i18n';
 import { detectQuality } from '../lib/quality';
 import { AudioEngine } from '../audio/engine';
-import type { Stage } from '../stage/Stage';
-import type { CompatStage } from '../stage/CompatStage';
+import type { CharacterStage } from '../characters/CharacterStage';
+import { reactionTierFor, type ReactionTier } from '../characters/machine';
 import { Logo } from '../ui/Logo';
 import { Avatar } from '../ui/Avatar';
-import { CharacterPlates, CountUp, Leaderboard, ModeBadge, PlayerRow, Qr } from './components';
+import { CountUp, LobbyNameplates, Leaderboard, ModeBadge, PlayerRow, Qr } from './components';
 
-type StageLike = Stage | CompatStage;
+type StageLike = CharacterStage;
 type Conn = 'connecting' | 'online' | 'offline';
 
 const THEME = { luna: 'tropical', valentina: 'nightlife', kira: 'fitness' } as const;
@@ -37,7 +37,6 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
   const [loaded, setLoaded] = useState(0);
   const [audioOn, setAudioOn] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [flash, setFlash] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const quality = useMemo(detectQuality, []);
   const lang = room?.settings.language ?? detectLanguage();
@@ -53,27 +52,24 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
     const el = mount.current!;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     (async () => {
-      let stage: StageLike;
-      if (quality === 'compat') {
-        const { CompatStage } = await import('../stage/CompatStage');
-        stage = new CompatStage(el);
-      } else {
-        const { Stage } = await import('../stage/Stage');
-        try {
-          stage = new Stage(el, quality);
-        } catch {
-          const { CompatStage } = await import('../stage/CompatStage');
-          stage = new CompatStage(el);
-        }
-      }
+      const { CharacterStage } = await import('../characters/CharacterStage');
+      const stage = new CharacterStage(el, quality);
       stage.reducedMotion = reduced;
+      stage.onAssetFallback = (id, pose, shown) => console.warn(`[stage] ${id}/${pose} unavailable, showing ${shown}`);
       if (disposed) return stage.dispose();
       stageRef.current = stage;
+      (window as unknown as { __stage?: StageLike }).__stage = stage;
+      const r0 = roomRef.current;
+      if (r0) stage.setSelected(r0.characterId);
       await stage.load((d, n) => !disposed && setLoaded(d / n));
       if (disposed) return;
       setLoaded(1);
       const r = roomRef.current;
-      if (r) stage.setSelected(r.characterId);
+      if (r) {
+        stage.setSelected(r.characterId);
+        if (!r.game) stage.setLobbyFocus(r.previewCharacterId, false);
+        else stage.setView(r.game.phase === 'finished' ? 'victory' : r.game.phase === 'roundSummary' ? 'summary' : 'gameplay', { instant: true });
+      }
       stage.start();
       document.body.dataset.ready = '1';
     })().catch((e: unknown) => {
@@ -127,7 +123,6 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
       const stage = stageRef.current;
       stage?.impact(p.intensity);
       audio.play('slap', p.intensity);
-      setFlash((f) => f + 1);
       void stage?.nextFrame().then((now) => {
         void emitAck(socket, 'latency', { kind: 'tvRender', ms: now - received });
         if (p.peakAt && clock.synced) void emitAck(socket, 'latency', { kind: 'peakToTvRender', ms: clock.serverNow() - (performance.now() - now) - p.peakAt });
@@ -145,7 +140,11 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
       if (p.kind === 'reaction') {
         audio.play('slap', (p.score ?? 600) / 999);
         void audio.voice(p.characterId, voiceBucketFor(categoryFor(p.score ?? 600).id));
-      } else void audio.voice(p.characterId, p.kind === 'voice' ? 'tease' : 'select');
+      } else {
+        if (p.kind === 'select') audio.play('select');
+        void audio.voice(p.characterId, p.kind === 'voice' ? 'tease' : 'select');
+      }
+      audio.preloadVoices(p.characterId);
     });
     socket.on('sfx', (p: { kind: 'join' | 'approve' | 'start' }) => audio.play(p.kind === 'join' ? 'pop' : p.kind === 'approve' ? 'chime' : 'whoosh'));
     return () => {
@@ -160,6 +159,7 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
     setAudioOn(ok);
     if (ok && roomRef.current) {
       audio.setTheme(THEME[roomRef.current.characterId]);
+      audio.preloadVoices(roomRef.current.characterId);
       void audio.voice(roomRef.current.characterId, 'intro');
     }
   }, [audio]);
@@ -196,6 +196,8 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
     }
     if (!g) {
       if (pg || !p) stage?.setView('lobby');
+      // Focus follows the host's choice; the animated sequence is driven by the tv:preview event.
+      stage?.setLobbyFocus(room.previewCharacterId, false);
       audio.setIntensity(0.3);
       setReveal(null);
       return;
@@ -228,6 +230,7 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
     if (turn.stage !== pt?.stage || turn.attemptId !== pt?.attemptId) {
       if (turn.stage === 'announce') {
         stage?.setView('gameplay');
+        stage?.settle();
         audio.play('whoosh');
         if (Math.random() < 0.5) setTimeout(() => void audio.voice(room.characterId, Math.random() < 0.5 ? 'ready' : 'tease'), 400);
       } else if (turn.stage === 'go') audio.play('go');
@@ -237,8 +240,13 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
           setReveal(r);
           audio.play('aww');
         } else {
-          audio.play('drumroll');
-          setTimeout(() => setReveal(r), 650);
+          // Authoritative score: the character reacts now (no download, all poses are decoded),
+          // the voice follows the pose change and the score counts up beside her.
+          const tier = stage?.react(r.score, r.attemptId) ?? reactionTierFor(r.score);
+          reactionAudio(audio, tier, r.score);
+          const id = room.characterId;
+          setTimeout(() => void audio.voice(id, voiceBucketFor(categoryFor(r.score!).id)), tier === 'soft' ? 220 : 320);
+          setTimeout(() => setReveal(r), 160);
         }
       }
     }
@@ -248,12 +256,9 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
     (r: AttemptRecord) => {
       const room = roomRef.current;
       if (!room || r.score === null) return;
-      const cat = categoryFor(r.score);
-      stageRef.current?.result(r.score, cat.color);
       audio.play('ding');
-      audio.play(r.score >= 600 ? 'cheer' : r.score < 200 ? 'aww' : 'pop', r.score / 999);
-      if (r.score >= 950) audio.play('sting');
-      void audio.voice(room.characterId, voiceBucketFor(cat.id));
+      if (r.score >= 950) audio.play(r.score >= 999 ? 'sting' : 'fanfare');
+      else if (r.score >= 600) audio.play('cheer', r.score / 999);
     },
     [audio],
   );
@@ -268,11 +273,8 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
   return (
     <div className="tv-root relative h-full w-full overflow-hidden bg-ink" data-testid="tv">
       <div ref={mount} className="absolute inset-0" />
-      <div key={flash} className={flash ? 'pointer-events-none absolute inset-0 bg-white' : 'hidden'} style={{ animation: 'flash 260ms ease-out forwards' }} />
-      <style>{'@keyframes flash{from{opacity:.35}to{opacity:0}}'}</style>
-      {/* Vignette for text legibility */}
-      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 45%, rgba(11,7,16,.65) 100%)' }} />
       {loaded < 1 && <Loading t={t} progress={loaded} />}
+      {room && loaded >= 1 && !room.game && !room.sessionEnded && <LobbyNameplates room={room} t={t} />}
       {error && <ErrorPanel t={t} error={error} />}
       {room && loaded >= 1 && (
         <div className="tv-safe">
@@ -294,7 +296,11 @@ export function TvApp({ demo = false }: { demo?: boolean }) {
         <div className="pop-in absolute left-1/2 top-[14%] -translate-x-1/2 rounded-full bg-hot px-[1.4em] py-[0.5em] text-[1.6em] font-bold shadow-xl">{toast}</div>
       )}
       {!audioOn && loaded >= 1 && (
-        <button onClick={unlock} className="glass pulse-soft absolute top-[3vh] left-1/2 -translate-x-1/2 rounded-full px-[1.6em] py-[0.6em] text-[1.4em] font-semibold" data-testid="enable-sound">
+        <button
+          onClick={unlock}
+          className={`glass pulse-soft absolute rounded-full px-[1.4em] py-[0.5em] text-[1.25em] font-semibold ${room && !room.game ? 'bottom-[4.5vh] left-[4vw]' : 'bottom-[8vh] right-[4vw]'}`}
+          data-testid="enable-sound"
+        >
           🔊 {t('tv.enableSound')}
         </button>
       )}
@@ -341,41 +347,42 @@ function Lobby({ room, t, demo }: { room: RoomPublic; t: T; demo: boolean }) {
   const players = room.players;
   return (
     <div className="absolute inset-0">
-      <div className="absolute left-0 top-0 flex w-[30%] flex-col gap-[1.6em]">
-        <Logo size="6.2em" />
-        <div className="glass flex flex-col items-center gap-[0.8em] rounded-[1em] p-[1.2em]">
-          <div className="font-display text-[1.6em] text-mint">{t('tv.scanToPlay')}</div>
-          <Qr url={joinUrl} size="15em" />
-          <div className="text-center text-[1.05em] text-white/70">
+      {/* Left rail: brand + join card. Narrow so the characters own the centre of the screen. */}
+      <div className="absolute left-0 top-0 flex w-[22%] flex-col gap-[1.3em]">
+        <Logo size="5.4em" />
+        <div className="glass flex flex-col items-center gap-[0.7em] rounded-[1em] p-[1.1em]">
+          <div className="font-display text-[1.5em] text-mint">{t('tv.scanToPlay')}</div>
+          <Qr url={joinUrl} size="14em" />
+          <div className="text-center text-[1em] text-white/70">
             {t('tv.orVisit')} <span className="font-semibold text-white">{joinUrl.replace(/^https?:\/\//, '').replace(/\/j\/.*$/, '')}</span>
           </div>
-          <div className="text-[1em] uppercase tracking-widest text-white/60">{t('tv.code')}</div>
-          <div className="font-display text-[3.6em] leading-none tracking-[0.12em] text-gold glow-gold" data-testid="room-code">
+          <div className="text-[0.95em] uppercase tracking-widest text-white/60">{t('tv.code')}</div>
+          <div className="font-display text-[3.3em] leading-none tracking-[0.12em] text-gold glow-gold" data-testid="room-code">
             {room.code}
           </div>
         </div>
       </div>
-      <div className="absolute right-0 top-0 flex w-[27%] flex-col gap-[0.8em]">
+      {/* Right rail: players + mode. */}
+      <div className="absolute right-0 top-0 flex w-[21%] flex-col gap-[0.7em]">
         <div className="flex items-baseline justify-between">
-          <div className="font-display text-[2em]">{t('tv.players')}</div>
-          <div className="font-display text-[1.6em] text-white/60">{players.filter((p) => p.status === 'active').length}/10</div>
+          <div className="font-display text-[1.9em]">{t('tv.players')}</div>
+          <div className="font-display text-[1.5em] text-white/60">{players.filter((p) => p.status === 'active').length}/10</div>
         </div>
         {players.length === 0 ? (
-          <div className="glass rounded-[0.8em] p-[1.2em] text-[1.2em] text-white/70">
+          <div className="glass rounded-[0.8em] p-[1.1em] text-[1.15em] text-white/70">
             <div className="pulse-soft">{t('tv.waitingForPlayers')}</div>
             <div className="mt-[0.4em] text-[0.9em] text-gold">👑 {t('tv.firstIsHost')}</div>
           </div>
         ) : (
-          <div className="flex flex-col gap-[0.45em]" data-testid="player-list">
+          <div className="flex flex-col gap-[0.4em]" data-testid="player-list">
             {players.map((p) => (
               <PlayerRow key={p.id} p={p} t={t} hostId={room.hostId} />
             ))}
           </div>
         )}
-      </div>
-      <div className="absolute inset-x-[30%] bottom-[3.5em] flex flex-col items-center gap-[1em]">
-        <CharacterPlates room={room} t={t} />
-        <ModeBadge room={room} t={t} />
+        <div className="mt-[0.4em]">
+          <ModeBadge room={room} t={t} stacked />
+        </div>
         {demo && <div className="font-display text-[1.3em] text-mint">{t('tv.demo')}</div>}
       </div>
     </div>
@@ -490,8 +497,8 @@ function Hud({
           )}
         </div>
       )}
-      {/* Center overlays */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      {/* Turn typography lives in the right-hand column, beside the character (she stands left of centre). */}
+      <div className="pointer-events-none absolute bottom-0 left-[48%] right-0 top-0 flex items-center justify-center" data-testid="turn-overlay">
         {g.paused ? (
           <div className="font-display pop-in text-[7em] text-white/90">{t('tv.paused')}</div>
         ) : turn?.waitingForReconnectUntil ? (
@@ -516,10 +523,16 @@ function Hud({
           </div>
         ) : turn?.stage === 'resolving' ? (
           <div className="font-display pulse-soft text-[4em] text-white/80">…</div>
-        ) : showReveal ? (
-          <ScoreReveal r={reveal!} t={t} onDone={onRevealDone} />
+        ) : showReveal && reveal!.score === null ? (
+          <ScoreReveal r={reveal!} t={t} onDone={onRevealDone} audio={audio} />
         ) : null}
       </div>
+      {/* Scores sit beside the character (the reaction camera moves her left), never over her. */}
+      {showReveal && reveal!.score !== null && (
+        <div className="pointer-events-none absolute right-0 top-[27%] flex w-[46%] justify-center">
+          <ScoreReveal r={reveal!} t={t} onDone={onRevealDone} audio={audio} />
+        </div>
+      )}
       {turn?.stage === 'go' && (
         <div className="absolute bottom-0 left-[30%] right-[30%] h-[0.7em] overflow-hidden rounded-full bg-white/10">
           <div className="h-full bg-gradient-to-r from-hot to-gold" style={{ width: `${(goLeft / goTotal) * 100}%`, transition: 'width 100ms linear' }} />
@@ -529,19 +542,44 @@ function Hud({
   );
 }
 
-function ScoreReveal({ r, t, onDone }: { r: AttemptRecord; t: T; onDone: (r: AttemptRecord) => void }) {
+/** Count-up duration per reaction tier: short for small scores, dramatic for legendary ones. */
+const COUNT_MS: Record<ReactionTier, number> = { soft: 650, medium: 900, strong: 1150, legendary: 1500 };
+
+export function ScoreReveal({ r, t, onDone, audio }: { r: AttemptRecord; t: T; onDone: (r: AttemptRecord) => void; audio: AudioEngine }) {
   const [done, setDone] = useState(false);
-  if (r.score === null) {
+  const score = r.score;
+  const tier = score === null ? 'soft' : reactionTierFor(score);
+  const duration = score === null ? 0 : score >= 999 ? 1900 : COUNT_MS[tier];
+  // Counter blips follow the ease-out of the number (denser early, slowing to the final value).
+  useEffect(() => {
+    if (score === null) return;
+    const ids: ReturnType<typeof setTimeout>[] = [];
+    const n = Math.round(6 + (duration / 1000) * 10);
+    for (let k = 1; k <= n; k++) {
+      const x = k / n;
+      const at = duration * (1 - Math.cbrt(1 - x));
+      ids.push(setTimeout(() => audio.play('count', x * (score / 999)), at));
+    }
+    return () => ids.forEach(clearTimeout);
+  }, [score, duration, audio]);
+  if (score === null) {
     return <div className="font-display pop-in text-stroke text-[7em] text-white/80">{r.outcome === 'skipped' ? t('tv.skipped') : t('tv.missed')}</div>;
   }
-  const cat = categoryFor(r.score);
-  const perfect = r.score === 999;
+  const cat = categoryFor(score);
+  const perfect = score === 999;
+  const legendary = cat.id === 'legendary';
+  const big = tier === 'strong' || legendary;
   return (
-    <div className="pop-in flex flex-col items-center" data-testid="score-reveal">
-      <div className="font-display text-stroke tabular-nums leading-none" style={{ fontSize: '17em', color: cat.color, textShadow: `0 0 0.15em ${cat.color}, 0 0 0.5em ${cat.color}88` }} data-testid="score">
+    <div className={`flex flex-col items-center ${big ? 'score-slam' : 'pop-in'}`} data-testid="score-reveal" data-tier={tier}>
+      {perfect && <Trophy />}
+      <div
+        className="font-display text-stroke tabular-nums leading-none"
+        style={{ fontSize: legendary ? '19em' : big ? '17em' : '15em', color: cat.color, textShadow: `0 0 0.12em ${cat.color}, 0 0 0.45em ${cat.color}88` }}
+        data-testid="score"
+      >
         <CountUp
-          value={r.score}
-          duration={900 + r.score}
+          value={score}
+          duration={duration}
           onDone={() => {
             setDone(true);
             onDone(r);
@@ -550,10 +588,14 @@ function ScoreReveal({ r, t, onDone }: { r: AttemptRecord; t: T; onDone: (r: Att
       </div>
       {done && (
         <>
-          <div className={`font-display pop-in text-stroke text-[4.4em] leading-none ${cat.id === 'legendary' ? 'shimmer' : ''}`} style={{ color: cat.id === 'legendary' ? undefined : cat.color }}>
-            {perfect ? t('cat.perfect') : t(`cat.${cat.id}`)}
-          </div>
-          <div className="mt-[0.6em] flex gap-[0.8em]">
+          {legendary ? (
+            <LegendaryTitle text={perfect ? t('cat.perfect') : t('cat.legendary')} />
+          ) : (
+            <div className="font-display pop-in text-stroke text-[4.2em] leading-none" style={{ color: cat.color }}>
+              {t(`cat.${cat.id}`)}
+            </div>
+          )}
+          <div className="mt-[0.6em] flex flex-wrap justify-center gap-[0.8em]">
             {r.isRoomRecord && <span className="pop-in rounded-full bg-gold px-[1em] py-[0.2em] text-[1.5em] font-bold text-ink">{t('tv.newRecord')}</span>}
             {!r.isRoomRecord && r.isPersonalBest && <span className="pop-in rounded-full bg-mint px-[1em] py-[0.2em] text-[1.5em] font-bold text-ink">{t('tv.newPersonalBest')}</span>}
             {r.detail?.diff !== undefined && <span className="pop-in rounded-full bg-white/15 px-[1em] py-[0.2em] text-[1.5em] font-bold">{t('tv.diff', { n: r.detail.diff })}</span>}
@@ -563,6 +605,53 @@ function ScoreReveal({ r, t, onDone }: { r: AttemptRecord; t: T; onDone: (r: Att
       )}
     </div>
   );
+}
+
+/** Letter-by-letter gold title for legendary scores. */
+function LegendaryTitle({ text }: { text: string }) {
+  return (
+    <div className="font-display text-stroke flex text-[5.2em] leading-none" data-testid="legendary-title" aria-label={text}>
+      {[...text].map((ch, i) => (
+        <span key={i} className="legend-letter shimmer" style={{ animationDelay: `${i * 45}ms, 0ms`, whiteSpace: 'pre' }}>
+          {ch}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Trophy() {
+  return (
+    <svg viewBox="0 0 100 100" className="trophy-drop mb-[-0.6em] h-[9em] w-[9em]" aria-hidden="true" data-testid="trophy">
+      <defs>
+        <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff3b0" />
+          <stop offset=".5" stopColor="#ffd23f" />
+          <stop offset="1" stopColor="#c98a00" />
+        </linearGradient>
+      </defs>
+      <path d="M28 12h44v18c0 16-10 28-22 28S28 46 28 30z" fill="url(#tg)" stroke="#5a3a00" strokeWidth="3" />
+      <path d="M28 18H14c0 14 8 22 16 22M72 18h14c0 14-8 22-16 22" fill="none" stroke="#ffd23f" strokeWidth="5" strokeLinecap="round" />
+      <rect x="44" y="58" width="12" height="14" fill="url(#tg)" stroke="#5a3a00" strokeWidth="3" />
+      <rect x="30" y="72" width="40" height="12" rx="3" fill="url(#tg)" stroke="#5a3a00" strokeWidth="3" />
+      <text x="50" y="40" textAnchor="middle" fontSize="16" fontFamily="Anton, Impact, sans-serif" fill="#7a4a00">999</text>
+    </svg>
+  );
+}
+
+/** Reaction audio layered on the character pose change (the slap itself played on impact). */
+function reactionAudio(audio: AudioEngine, tier: ReactionTier, score: number) {
+  if (tier === 'soft') audio.play('aww');
+  else if (tier === 'medium') audio.play('pop', 0.6);
+  else if (tier === 'strong') {
+    audio.play('boom', 0.7);
+    audio.play('cheer', 0.7);
+  } else {
+    audio.play('boom', 1);
+    audio.play('shimmer');
+    audio.play('cheer', 1);
+    if (score >= 999) setTimeout(() => audio.play('shimmer'), 600);
+  }
 }
 
 // ------------------------------------------------------------------------------------ Summary / finish

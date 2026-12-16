@@ -38,13 +38,13 @@ Legend: ✅ done and tested · 🟡 done, placeholder quality or only verified i
 - 🟡 Thresholds tuned on synthetic traces only. **Needs real-device tuning**
 
 ## TV presentation
-- ✅ Three.js stage with three themed sets (beach, city rooftop, arena), lighting per character
+- ✅ 2D character stage with the illustrated characters: per-character stage lighting, spotlights, particles, camera framing
 - ✅ Lobby (QR, code, players, host badge, character lineup, mode), gameplay HUD, countdown, GO, timer bar
 - ✅ Instant reaction on impact, score count-up, category, badges, leaderboard, round summary, winner screen with stats and confetti
-- ✅ Quality tiers (high/medium/low/compat) with adaptive resolution; non-WebGL compatibility mode with sprites
+- ✅ Quality tiers (high/medium/low/compat): full or lite (720p) art, effects budget adapts to frame time; no WebGL required
 - ✅ 720p–4K layout scaling, overscan-safe margins, reduced-motion support
 - ✅ i18n EN / SL / IT (UI)
-- 🟡 Characters: procedural rigged GLBs with procedural animation. Stylised placeholder, not commercial art
+- ✅ Characters: professionally illustrated Luna, Valentina, Kira (6 poses each), per-pose alignment, selection sequence, game-entry transition, score reactions soft/medium/strong/legendary/999
 - ⬜ Share card / downloadable result image
 
 ## Phone
@@ -68,6 +68,6 @@ Legend: ✅ done and tested · 🟡 done, placeholder quality or only verified i
 ## Before public launch (your steps)
 - ⬜ Create the hosting project (Railway or VPS) and domain; set `PUBLIC_URL`
 - ⬜ Test on real phones and TVs; tune motion thresholds with `/dev/motion` recordings
-- ⬜ Decide on professional character models and voice acting (budget/licensing)
+- ⬜ Voice acting (current voices: Piper TTS placeholders)
 - ⬜ Add a credits/about page with the LibriTTS attribution (docs/ASSET_LICENSES.md)
 - ⬜ Legal pages (terms, privacy notice) for a public adults-only game

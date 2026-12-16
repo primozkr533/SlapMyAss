@@ -14,6 +14,7 @@ import {
 import { emitAck } from '../lib/socket';
 import type { T } from '../lib/i18n';
 import { Avatar } from '../ui/Avatar';
+import { CharacterPortrait } from '../ui/CharacterPortrait';
 
 function Seg<V extends string | number | boolean>({ value, options, onChange, label }: { value: V; options: { v: V; label: string }[]; onChange: (v: V) => void; label: string }) {
   return (
@@ -150,7 +151,7 @@ export function HostPanel({ room, socket, t, me }: { room: RoomPublic; socket: S
                     className={`flex flex-col items-center gap-1 rounded-2xl p-2 transition ${on ? 'ring-2' : 'bg-white/5 ring-1 ring-white/10'}`}
                     style={on ? { background: `${m.palette.primary}33`, boxShadow: `0 0 0 2px ${m.palette.primary}` } : undefined}
                   >
-                    <img src={`${m.sprites}front.webp`} alt="" className="h-24 object-contain" onError={(e) => ((e.target as HTMLImageElement).style.visibility = 'hidden')} />
+                    <CharacterPortrait id={id} pose={on ? 'selected' : 'idle'} height="7.5rem" active={on} className="w-full rounded-xl" />
                     <span className="font-display text-base" style={{ color: on ? m.palette.primary : '#fff' }}>
                       {m.name}
                     </span>

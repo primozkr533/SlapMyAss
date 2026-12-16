@@ -78,6 +78,8 @@ export const en = {
   'char.luna.tagline': 'Sun, sand and zero chill',
   'char.valentina.tagline': 'Impress her. If you can.',
   'char.kira.tagline': 'Competitive. Very.',
+  'tv.hostsPick': "Host's pick",
+  'tv.pickOnPhone': 'The Host picks a character on their phone',
   'phone.nickname': 'Your nickname',
   'phone.avatar': 'Pick your icon',
   'phone.join': 'Join the game',

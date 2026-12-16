@@ -1,60 +1,83 @@
 # Character assets
 
-## What ships today (placeholder quality)
+## The characters
 
-Three fictional adult characters, generated procedurally by `scripts/characters/`:
+Three fictional adult characters, professionally illustrated for this game (2D, transparent
+backgrounds). These illustrations are the approved designs: the renderer never redraws, filters
+or deforms them; it only positions, scales and lights them.
 
 | | Luna | Valentina | Kira |
 | --- | --- | --- | --- |
 | Age (fictional) | 27 | 31 | 29 |
-| Look | blonde, long straight hair, blue eyes | brunette, long wavy hair, brown eyes, red lips | copper-red ponytail, green eyes, freckles |
-| Outfit | sporty bandeau bikini top + full-coverage bikini bottom (beach) | satin cami top, high-rise jeans with stitched pockets, platform boots | sports top with racerback, leggings with side stripes, sneakers |
-| Personality / idle | playful, bouncy | sarcastic, cool | competitive, warm-up stretches |
-| Stage | tropical beach at sunset | neon city rooftop | sports arena |
+| Look | blonde, red swimwear | brunette, white tank top, denim jeans | redhead, green sports top, black leggings |
+| Stage colours | warm red, coral, gold | electric blue, violet | emerald, turquoise |
+| Lobby slot | left | centre | right |
 
-All three remain fully clothed in every animation. Reactions are comedic (bounce, look back
-over the shoulder, laugh/pout); there is no injury, redness, bruising or distress.
+All poses are fully clothed. Reactions are comedic (look back, wave, cheer); no injury or distress.
 
-They are honestly **not commercial-grade**: faces are simple and doll-like, hands are paddles,
-clothes are shells on the body (no cloth simulation), hair is a sculpted mass.
-
-## Pipeline
+## Files
 
 ```
-anatomy.ts  parametric body + face SDF (ellipsoids, round cones, smooth unions) and skeleton
-defs.ts     per-character parameters: proportions, garments (SDF shells), hair, colours
-build.ts    narrow-band Surface Nets meshing -> meshoptimizer simplification -> SDF normals
-            -> proximity skin weights (arm weights excluded from torso/garments)
-            -> eyes, lids, brows, mouth as separate meshes -> custom glTF 2.0 writer
+apps/web/public/assets/characters/
+  manifest.json                    character -> pose -> URL (the renderer loads this)
+  <id>/idle.webp                   front, relaxed            1440 x 2160, ~200 KB
+  <id>/selected.webp               front, waving / winking (selection, winner screen)
+  <id>/back.webp                   rear view (gameplay)
+  <id>/reaction-soft.webp          rear, looking back unimpressed     (0-399)
+  <id>/reaction-medium.webp        rear, waving over the shoulder     (400-699)
+  <id>/reaction-strong.webp        rear, both arms up                  (700-999, + legendary FX >= 950)
+  <id>/lite/*.webp                 720 x 1080 variants for low-memory TVs (?q=low)
+  <id>/thumb/*.webp                240 x 360 phone thumbnails
+assets-original/characters/<id>/*.png   1664 x 2496 sources (never loaded at runtime)
 ```
 
-`npx tsx scripts/characters/build.ts [id]` writes `apps/web/public/assets/characters/<id>/<id>.glb`
-(~3.5–4 MB, ~60–80k triangles) and `<id>-low.glb` (~1.1–1.3 MB). Materials are applied at runtime
-(`apps/web/src/stage/materials.ts`): skin, hair strands, denim twill and topstitching, satin,
-swim print, knit, leather, iris texture, all computed in shaders from bind-pose positions.
+`lite/` and `thumb/` are derived by `python3 -I scripts/character-art/analyze.py` (Pillow + numpy).
 
-## Skeleton contract
+## Alignment (no jumping between poses)
 
-Bones (all bind-posed with identity rotation): `root, hips, spine, chest, neck, head, jaw,
-eyeL/R, lidL/R, browL/R, mouthL/R, clavicleL/R, upperArmL/R, foreArmL/R, handL/R, thighL/R,
-shinL/R, footL/R, toeL/R, gluteL/R` and either `hair1..3` (long hair) or `pony1..3`.
-Characters face +Z, Y up, metres, feet at y = 0 (`scene.extras.groundOffset` shifts them up).
-Mesh `extras.material` names the runtime material.
+The illustrations were generated one by one, so their position inside the canvas can differ a
+little. `scripts/character-art/analyze.py` reads every alpha channel and writes
+`apps/web/src/characters/alignment.generated.ts`:
 
-## Animation
+* baseline (soles), leg centre, head top, height, bbox per pose;
+* poses are grouped (front: idle/selected; rear: back + reactions). Inside a group the hip band is
+  registered against the group reference by luminance (arms ignored) and the residual offset is
+  stored. Result today: everything is pixel-registered except Kira's three reactions (-8, +8 px),
+  which the renderer compensates;
+* a per-group scale so front and rear poses have the same apparent height (within 1.5%).
 
-`apps/web/src/stage/rig.ts` animates everything procedurally: layered idles per personality,
-breathing, weight shifts, blinking, saccades, look-at, expressions (jaw, mouth corners, brows,
-lids), select wave, ready pose (turned away, looking back), victory, cheer, elimination shrug,
-and hit reactions driven by damped springs (hips, glute bones with ±1.2 cm clamp, hair chain,
-body lean). Intensity follows the score category.
+The renderer places every pose by its anchor, in "figure units" (0 = top of head, 1 = soles), so
+camera framings are resolution-independent. Source images are never cropped or modified.
 
-## Replacing with professional models
+Re-run the script after replacing any image. Unit tests (`apps/web/src/characters/characters.test.ts`)
+check the manifest, that every file and variant exists, and that heights/residuals stay in bounds.
 
-1. Model/rig in Blender (or buy/commission with commercial rights), keeping the bone names
-   above or extending `rig.ts`.
-2. Export glTF binary, Y-up, +Z forward, with a high and a low LOD.
-3. Either keep runtime materials (set `extras.material`) or ship PBR textures and skip
-   `materials.byName` for those meshes.
-4. Re-render sprites (`scripts/render-sprites.ts`) for compatibility mode.
-5. Keep the content rules: fictional adults, fully clothed, no nudity or explicit content.
+## Rendering
+
+`apps/web/src/characters/`:
+
+| File | Role |
+| --- | --- |
+| `CharacterStage.ts` | The TV stage: DOM image layers (GPU transforms), lights, camera, choreography (GSAP) |
+| `machine.ts` | Presentation state machine: IDLE, HIGHLIGHTED, SELECTED, DIMMED, ENTERING_GAME, GAME_IDLE, REACTION_SOFT/MEDIUM/STRONG/LEGENDARY, RETURNING_TO_IDLE, CELEBRATION, HIDDEN; score -> tier |
+| `assets.ts` | Manifest loading (with built-in fallback), decode-before-show, pose fallbacks, texture release |
+| `config.ts` | Art direction per character: colours, idle timing, gameplay and reaction camera framings, lobby slots |
+| `fx.ts` | Canvas particles: ambient motes, sparks, stars, rings, golden dust, confetti |
+| `bake.ts` | Light rays, halo, beams, bokeh pre-rendered into canvases (cheap on TV GPUs) |
+
+The renderer knows nothing about rooms: `TvApp` maps game events to `setLobbyFocus`, `setView`,
+`impact` (instant, on the motion event) and `react(score, attemptId)` (authoritative score; one
+reaction per attempt).
+
+Memory: a full image decodes to 12.4 MB. The lobby keeps the 6 front poses decoded plus the rear set
+of the host's current pick; gameplay keeps only the selected character (6 images); other characters
+are released and re-decoded when returning to the lobby. Low tier uses `lite/` (3.1 MB each).
+
+`/dev/stage` is a character lab: `?char=kira&view=gameplay&react=999&focus=none&q=low&ui=0`.
+
+## Adding a character
+
+1. Add the six WebP poses under `apps/web/public/assets/characters/<id>/` and list them in `manifest.json`.
+2. Run `python3 -I scripts/character-art/analyze.py`.
+3. Add a `LOOKS` entry (colours, framings) and a lobby slot in `config.ts`, and the manifest entry in
+   `packages/shared/src/characters.ts` (name, tagline, palette, voice pack).

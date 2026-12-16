@@ -80,6 +80,8 @@ export const sl: Dict = {
   'char.luna.tagline': 'Sonce, pesek in nič miru',
   'char.valentina.tagline': 'Navdušite jo. Če zmorete.',
   'char.kira.tagline': 'Tekmovalna. Zelo.',
+  'tv.hostsPick': 'Izbira gostitelja',
+  'tv.pickOnPhone': 'Gostitelj izbere lik na svojem telefonu',
   'phone.nickname': 'Tvoj vzdevek',
   'phone.avatar': 'Izberi ikono',
   'phone.join': 'Pridruži se igri',

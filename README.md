@@ -53,13 +53,13 @@ Heavy hitter (600–799), Slap master (800–949), Legendary (950–999), Perfec
 
 ```
 apps/server            Fastify + Socket.IO game server, rooms, persistence (Drizzle/Postgres)
-apps/web               React + Three.js client: TV screen, phone controller, diagnostics
+apps/web               React client: TV screen (2D illustrated character stage), phone controller, diagnostics
 packages/shared        Protocol (zod), types, constants, i18n (EN/SL/IT), character + voice manifests
 packages/motion-engine Sensor normalisation, gesture analysis, live detector, calibration, fixtures
 packages/scoring-engine Deterministic 0–999 scoring model (motion + touch)
 packages/game-engine   Pure game state machine: modes, turns, tie-breaks, leaderboard
-scripts/characters     Procedural character generator (SDF -> skinned GLB)
-scripts/               Voice rendering, sprite rendering, load test, dev/QA tools
+scripts/character-art  Character art alignment analysis + lite/thumb variants
+scripts/               Voice rendering, load test, dev/QA tools
 e2e/                   Playwright end-to-end scenarios
 docs/                  Architecture, engines, assets, deployment, testing, licences
 ```
@@ -75,12 +75,11 @@ docs/                  Architecture, engines, assets, deployment, testing, licen
 | `pnpm test:e2e` | Playwright scenarios (needs `pnpm build`) |
 | `pnpm loadtest -- --url http://localhost:3000` | 10 rooms × 10 controllers load test |
 | `pnpm db:migrate` | Apply Postgres migrations (also automatic on start) |
-| `npx tsx scripts/characters/build.ts` | Regenerate the character GLBs |
+| `python3 -I scripts/character-art/analyze.py` | Re-measure character art alignment, rebuild lite/thumb images |
 | `npx tsx scripts/build-voices.ts` | Re-render voice packs (Piper TTS) |
-| `npx tsx scripts/render-sprites.ts` | Re-render compatibility-mode sprites |
 
 Routes: `/tv`, `/demo`, `/j/<CODE>` (phone), `/join`, `/dev/motion` (sensor diagnostics),
-`/dev/stage` (character viewer), `/api/health`, `/api/metrics`.
+`/dev/stage` (character lab: poses, framings, reactions), `/api/health`, `/api/metrics`.
 
 ## Documentation
 

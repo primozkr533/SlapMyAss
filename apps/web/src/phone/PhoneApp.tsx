@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Socket } from 'socket.io-client';
 import {
+  CHARACTERS,
   AVATARS,
   NICKNAME_MAX,
   categoryFor,
@@ -15,6 +16,7 @@ import { connect, emitAck } from '../lib/socket';
 import { ClockSync, clientNow } from '../lib/clock';
 import { detectLanguage, makeT, type T } from '../lib/i18n';
 import { Avatar } from '../ui/Avatar';
+import { CharacterPortrait } from '../ui/CharacterPortrait';
 import { Logo } from '../ui/Logo';
 import { Controller } from './controller';
 import { HostPanel } from './HostPanel';
@@ -504,6 +506,15 @@ function Main({
         <div className={`rounded-full px-4 py-1 font-semibold ${me.calibrated || touch ? 'bg-mint/20 text-mint' : 'bg-white/10 text-white/70'}`}>
           {touch ? t('phone.touch.badge') : me.calibrated ? `✓ ${t('phone.ready')}` : t('phone.notReady')}
         </div>
+        <div className="flex items-center gap-3 rounded-2xl bg-white/6 p-2 pr-4 text-left" data-testid="phone-character">
+          <CharacterPortrait id={room.characterId} pose="selected" height="4.5rem" crop className="rounded-xl" />
+          <div>
+            <div className="font-display text-2xl leading-none" style={{ color: CHARACTERS[room.characterId].palette.primary }}>
+              {CHARACTERS[room.characterId].name}
+            </div>
+            <div className="text-sm text-white/65">{t(CHARACTERS[room.characterId].taglineKey)}</div>
+          </div>
+        </div>
         <div className="pulse-soft text-white/65">{t('phone.waitingGame')}</div>
         {!touch && (
           <button onClick={onRecalibrate} className="text-sm text-white/50 underline">
@@ -516,6 +527,7 @@ function Main({
     const won = g.winnerIds.includes(meId);
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center" data-testid="finished">
+        <CharacterPortrait id={room.characterId} pose={won ? 'selected' : 'reactionSoft'} height="13rem" className="rounded-3xl" />
         <div className="font-display text-6xl">{won ? '🏆' : `#${entry?.rank ?? '–'}`}</div>
         <div className="font-display text-4xl text-gold">{won ? t('phone.youWon') : t('phone.youPlaced', { n: entry?.rank ?? '–' })}</div>
         {entry?.best !== null && entry?.best !== undefined && (
@@ -543,10 +555,11 @@ function Main({
         {current && (
           <div className="flex items-center gap-3 rounded-2xl bg-white/6 p-4">
             <Avatar id={current.avatar} size="3rem" />
-            <div>
+            <div className="flex-1">
               <div className="text-xs uppercase tracking-wider text-white/55">{t('phone.nowPlaying')}</div>
               <div className="text-xl font-bold">{current.nickname}</div>
             </div>
+            <CharacterPortrait id={room.characterId} pose="back" height="3.5rem" crop className="rounded-xl" />
           </div>
         )}
         <div className="grid grid-cols-3 gap-2 text-center">

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { CHARACTERS, categoryFor, type GameMode, type LeaderboardEntry, type PlayerPublic, type RoomPublic } from '@sma/shared';
+import { CHARACTERS, CHARACTER_IDS, categoryFor, type GameMode, type LeaderboardEntry, type PlayerPublic, type RoomPublic } from '@sma/shared';
 import { Avatar } from '../ui/Avatar';
-import { lobbyOrder } from '../stage/order';
+import { LOBBY, LOBBY_SLOTS } from '../characters/config';
 import type { T } from '../lib/i18n';
 
 export function Qr({ url, size }: { url: string; size: string }) {
@@ -98,29 +98,68 @@ export function Leaderboard({ room, t, compact = false, highlight }: { room: Roo
   );
 }
 
-export function CharacterPlates({ room, t }: { room: RoomPublic; t: T }) {
-  const sel = room.previewCharacterId ?? room.characterId;
+/**
+ * Lobby nameplates under the fixed line-up (Luna left, Valentina centre, Kira right), positioned
+ * with the same slot table as the character stage so they always sit under the right character.
+ */
+export function LobbyNameplates({ room, t }: { room: RoomPublic; t: T }) {
+  const sel = room.previewCharacterId;
   return (
-    <div className="grid grid-cols-3 gap-[1.2em]">
-      {lobbyOrder(sel).map((id) => {
+    <div className="pointer-events-none absolute inset-0" data-testid="nameplates">
+      {CHARACTER_IDS.map((id) => {
         const m = CHARACTERS[id];
         const on = id === sel;
         return (
-          <div key={id} className={`text-center transition-all duration-500 ${on ? 'scale-110 opacity-100' : 'scale-95 opacity-55'}`}>
-            <div className="font-display text-stroke text-[2.4em] leading-none" style={{ color: on ? m.palette.primary : '#fff', textShadow: on ? `0 0 0.4em ${m.palette.glow}` : undefined }}>
-              {m.name}
+          <div
+            key={id}
+            className="absolute flex flex-col items-center text-center"
+            style={{
+              left: `${LOBBY_SLOTS[id] * 100}%`,
+              top: `${LOBBY.nameplateTop * 100}%`,
+              transform: `translateX(-50%) scale(${on ? 1.14 : sel ? 0.92 : 1})`,
+              opacity: sel && !on ? 0.55 : 1,
+              transition: 'transform 500ms cubic-bezier(.2,.9,.3,1.25), opacity 500ms ease',
+            }}
+            data-testid={`nameplate-${id}`}
+            data-selected={on ? '1' : '0'}
+          >
+            <div className="relative px-[0.9em] py-[0.1em]">
+              <div
+                className="absolute inset-0 -skew-x-12 rounded-[0.25em]"
+                style={{
+                  background: on ? `linear-gradient(90deg, ${m.palette.primary}, ${m.palette.secondary})` : 'rgba(11,7,16,.72)',
+                  boxShadow: on ? `0 0 1.6em ${m.palette.glow}aa, inset 0 0 0 0.12em #ffffff55` : `inset 0 0 0 0.1em ${m.palette.primary}88`,
+                  transition: 'background 400ms ease, box-shadow 400ms ease',
+                }}
+              />
+              <div className="font-display text-stroke relative text-[2.3em] leading-[1.15] tracking-[0.06em]" style={{ color: '#fff' }}>
+                {m.name}
+              </div>
             </div>
-            <div className="mt-[0.2em] text-[1em] text-white/75">{t(m.taglineKey)}</div>
+            <div className="mt-[0.35em] whitespace-nowrap text-[1em] font-semibold" style={{ color: on ? m.palette.accent : 'rgba(255,255,255,.7)' }}>
+              {on ? `★ ${t('tv.hostsPick')} ★` : t(m.taglineKey)}
+            </div>
           </div>
         );
       })}
+      {!sel && room.players.length > 0 && (
+        <div className="pulse-soft absolute left-1/2 top-[4.5vh] -translate-x-1/2 whitespace-nowrap text-[1.2em] text-white/70">{t('tv.pickOnPhone')}</div>
+      )}
     </div>
   );
 }
 
-export function ModeBadge({ room, t }: { room: RoomPublic; t: T }) {
+export function ModeBadge({ room, t, stacked = false }: { room: RoomPublic; t: T; stacked?: boolean }) {
   const s = room.settings;
   const detail = s.mode === 'classic' ? `${s.attempts} × ${t('tv.attempts').toLowerCase()}` : s.mode === 'tournament' ? '' : `${s.rounds} × ${t('tv.rounds').toLowerCase()}`;
+  if (stacked)
+    return (
+      <div className="glass rounded-[0.8em] px-[1em] py-[0.6em]" data-testid="mode-badge">
+        <div className="font-display text-[1.5em] leading-tight text-gold">{t(`mode.${s.mode}`)}</div>
+        <div className="text-[1em] text-white/75">{t(`mode.${s.mode}.desc`)}</div>
+        {detail && <div className="text-[0.95em] text-white/50">{detail}</div>}
+      </div>
+    );
   return (
     <div className="glass inline-flex items-center gap-[0.6em] rounded-full px-[1em] py-[0.35em]">
       <span className="font-display text-[1.3em] text-gold">{t(`mode.${s.mode}`)}</span>
